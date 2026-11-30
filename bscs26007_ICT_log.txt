@@ -1,0 +1,51 @@
+﻿Task 1
+What I did: created a github repository by going to my account, clicking my profile picture and then clicking repositories and then clicking the create new button.
+Settings or values used:  none
+Problems and fixes: slight error on github, unable to check availability for repository name, fixed by rewriting it.
+Result: repository was created for later use.
+
+
+Task 2-5
+What I did: created a text file called api_keys.txt, created an account on groq, cloudflare, and pinecone, got my api keys from there and account id from cloudflare, and then stored them in a line by line way accordingly to the lab handout.
+Task 6
+What I did:  downloaded the provided ipynb and uploaded it to colab. Renamed it as bscs26007_ICT_LAB13.ipynb and then read through the code in the 5 sections. Next i copied my api keys from the previous api_keys.txt file and pasted them in the relevant sections.
+Settings or values used: index = bscs26007-chunk500.
+Problems and fixes: none
+Result: ipynb was able to be used for the next tasks.
+Task 7
+What I did: Uploaded the provided PDF, extracted its text, split it into chunks and uploaded the chunks to Pinecone. 
+Settings or values used:  chunk_size=500, chunk_overlap=50, index = bscs26007-chunk500
+Problems and fixes: none
+Result: 1253 text chunks, 1024 embedding dimensions.
+
+
+Task 8
+What I did: Wrote a system prompt, tried my best to include all 4 ingredients, i believe i succeeded
+Settings or values used:  none
+Problems and fixes: none
+Result: You are an expert content analyzer. Your job is to read through any article or PDF thoroughly and concisely in order to be able to extract any information in an instant. Do not use outside knowledge or any guesses. There should be no hallucinations, recheck your generated answer with the given query and the pdf twice before outputting. You will receive specific parts from a PDF as context followed by a query. answer using ONLY the context related to the query. Summarize the found information into a form digestible for any lay-man. If there is information not relevant to the query or if the pdf provided did not contain the context related to the query, say that "I could not find anything related to this in the PDF".  Your output should be professional, concise, but simple enough for any beginner to understand. Format your answer into at most 3 short paragraphs, each around 200 words and use bullet points for any keypoints you may want to include
+Task 9
+What I did: first created setup C, then A by rewriting the index names and changing the settings to the required values, did not need to do anything for B as it was already made.
+Settings or values used:  chunk_size=1000, chunk_overlap=100, index = bscs26007-chunk1000, chunk_size=200, chunk_overlap=20, index = bscs26007-chunk200
+Problems and fixes: index name already existed, went to pinecone and deleted bscs26007-chunk1000 and then remade it as i made an error where i forgot to change one index name.
+Result: setup C: 638 text chunks. Setup B: 3288 text chunks.
+Task 10
+What I did: made a question by reading through the book and first executed the given steps for setup A then B then C. copied the given table and used it to write my answers from the chatbot’s output. Then wrote a short sentences on the differences in outputs.
+Settings or values used:  Question-asked: Explain Supervised Machine Learning to me
+Problems and fixes: had a rate-limit error for over an hour due to setup A accidentally being run twice, asked a llm for a possible fix afterwards and it provided a retry approach, this solution took way too long, e.g 200/3288 text chunks took 20 minutes to complete. So nothing was able to run. What i did was rewrote the entire lab separately using different accounts and different api keys which worked perfectly.
+Result: report filled completely.
+Task 11
+What I did: cleaned up the notebook, replaced all api keys with placeholders
+Settings or values used:  "YOUR_PINECONE_API_KEY". "YOUR_GROQ_API_KEY" "YOUR_CLOUDFLARE_API_TOKEN  "YOUR_CLOUDFLARE_ACCOUNT_ID"
+Problems and fixes: none
+Result: downloaded ipynb.
+Task 12
+What I did: currently writing the log for task 12
+Settings or values used: none
+Problems and fixes: none
+Result: moving on to task 13.
+Task 13
+What I did: uploaded the three files into the repository created in task 1.
+Settings or values used: none
+Problems and fixes: none
+Result: moving on to task 13.
