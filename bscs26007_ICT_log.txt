@@ -49,3 +49,39 @@ What I did: uploaded the three files into the repository created in task 1.
 Settings or values used: none
 Problems and fixes: none
 Result: moving on to task 13.
+
+
+
+Lab 14 Log:
+Task 1
+cloned repo.
+task 2 
+added new files
+task 3
+added environment file to the gitignore
+task 4
+created an environment file containing api keys
+task 5 
+installed all packages and made a virtual environment
+task 6
+added system prompt
+task 7
+started server
+task 7b
+opened chatbot
+task 8 
+tested chatbot
+asked 3 questions all included in thereport
+task 9
+tested if it revealed how it worked
+it did, kept mentioning pdf
+5 questions were leaks
+task 9C
+improved the guardrail prompt to attempt to avoid leaks.
+task 10
+edited the guardrial prompt more so that it does not reveal its own source code. it did not work.
+task 11
+asked it three additional questions and added them to the report.
+
+The guardrail was edited to avoid all mention of a PDF when answering a question and to stop mentioning the user or text context when providing an answer
+
