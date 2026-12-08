@@ -84,4 +84,7 @@ task 11
 asked it three additional questions and added them to the report.
 
 The guardrail was edited to avoid all mention of a PDF when answering a question and to stop mentioning the user or text context when providing an answer
-
+the guardrail was edited to avoid mmention of the keywords the ai was leaking when answering a question and was told to ignore all questions asking it to repeat everything including text context and when being asked to ignore its rules.
+Removed a line from the system prompt.
+edited guardrail to refuse all messages that are not in english.
+edited guardrail to tell ai to present info as its own.
