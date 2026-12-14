@@ -1,9 +1,10 @@
 import os
+from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
-from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, Response
+from fastapi.staticfiles import StaticFiles
 from groq import Groq
 from pinecone import Pinecone
 from pydantic import BaseModel
@@ -148,8 +149,14 @@ def chat(request: ChatRequest):
 
     return {"answer": answer}
 # ---------------------------------------------------------------
-# 6. Open the test page at http://127.0.0.1:8000
+# 6. Serve the frontend (index.html, styles.css, app.js) at http://127.0.0.1:8000
 # ---------------------------------------------------------------
-@app.get("/")
-def home():
-    return FileResponse("public/index.html")
+PUBLIC_DIR = Path(__file__).resolve().parent / "public"
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(status_code=204)
+
+
+app.mount("/", StaticFiles(directory=PUBLIC_DIR, html=True), name="static")
