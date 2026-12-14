@@ -3,7 +3,7 @@ from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 from groq import Groq
 from pinecone import Pinecone
@@ -12,7 +12,7 @@ from pydantic import BaseModel
 # ---------------------------------------------------------------
 # 1. Load the keys from the .env file
 # ---------------------------------------------------------------
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
@@ -25,9 +25,35 @@ CLOUDFLARE_API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN")
 # ---------------------------------------------------------------
 app = FastAPI(title="PDF Chatbot")
 
-groq_client = Groq(api_key=GROQ_API_KEY)
-pinecone_client = Pinecone(api_key=PINECONE_API_KEY)
-index = pinecone_client.Index(INDEX_NAME)  # the index already created in the notebook
+_groq_client = None
+_index = None
+
+
+def _missing_env_vars():
+    required = {
+        "GROQ_API_KEY": GROQ_API_KEY,
+        "PINECONE_API_KEY": PINECONE_API_KEY,
+        "INDEX_NAME": INDEX_NAME,
+        "CLOUDFLARE_ACCOUNT_ID": CLOUDFLARE_ACCOUNT_ID,
+        "CLOUDFLARE_API_TOKEN": CLOUDFLARE_API_TOKEN,
+    }
+    return [name for name, val in required.items() if not val]
+
+
+def _get_clients():
+    global _groq_client, _index
+    missing = _missing_env_vars()
+    if missing:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Missing server environment variables: {', '.join(missing)}",
+        )
+    if _groq_client is None:
+        _groq_client = Groq(api_key=GROQ_API_KEY)
+    if _index is None:
+        pinecone_client = Pinecone(api_key=PINECONE_API_KEY)
+        _index = pinecone_client.Index(INDEX_NAME)
+    return _groq_client, _index
 
 EMBEDDING_URL = (
     f"https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}"
@@ -93,26 +119,41 @@ class ChatRequest(BaseModel):
 # ---------------------------------------------------------------
 # 5. The single endpoint
 # ---------------------------------------------------------------
+@app.get("/health")
+def health():
+    missing = _missing_env_vars()
+    return {"status": "ok" if not missing else "missing_env", "missing_env": missing}
+
+
 @app.post("/chat")
 def chat(request: ChatRequest):
+    groq_client, index = _get_clients()
+
     # Get the history of this chat (or start a new one)
     history = chat_histories.setdefault(request.session_id, [])
 
     # Step 1: turn the question into an embedding (Cloudflare BGE)
-    response = requests.post(
-        EMBEDDING_URL,
-        headers=EMBEDDING_HEADERS,
-        json={"text": [request.message]},
-    )
-    response.raise_for_status()
-    query_embedding = response.json()["result"]["data"][0]
+    try:
+        response = requests.post(
+            EMBEDDING_URL,
+            headers=EMBEDDING_HEADERS,
+            json={"text": [request.message]},
+            timeout=20,
+        )
+        response.raise_for_status()
+        query_embedding = response.json()["result"]["data"][0]
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Embedding service error: {exc}") from exc
 
     # Step 2: find the most relevant chunks in Pinecone
-    result = index.query(
-        vector=query_embedding,
-        top_k=4,
-        include_metadata=True,
-    )
+    try:
+        result = index.query(
+            vector=query_embedding,
+            top_k=4,
+            include_metadata=True,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Vector database error: {exc}") from exc
 
     # Step 3: join the chunk texts into one context string
     context = "\n\n".join(
@@ -134,11 +175,14 @@ def chat(request: ChatRequest):
     )
 
     # Step 5: ask Groq
-    completion = groq_client.chat.completions.create(
-        model="openai/gpt-oss-20b",
-        messages=messages,
-    )
-    answer = completion.choices[0].message.content
+    try:
+        completion = groq_client.chat.completions.create(
+            model="openai/gpt-oss-20b",
+            messages=messages,
+        )
+        answer = completion.choices[0].message.content
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Language model error: {exc}") from exc
 
     # Step 6: remember this exchange (unless it was refused) and send the answer back
     if REFUSAL_TAG in answer:

@@ -220,7 +220,16 @@
       });
 
       if (!response.ok) {
-        throw new Error(`Server responded with status ${response.status}`);
+        let detail = `Server responded with status ${response.status}`;
+        try {
+          const errData = await response.json();
+          if (errData && typeof errData.detail === "string" && errData.detail.trim()) {
+            detail = errData.detail.trim();
+          }
+        } catch {
+          // Non-JSON error body; keep HTTP status message
+        }
+        throw new Error(detail);
       }
 
       const data = await response.json();
