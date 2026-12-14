@@ -159,4 +159,5 @@ def favicon():
     return Response(status_code=204)
 
 
-app.mount("/", StaticFiles(directory=PUBLIC_DIR, html=True), name="static")
+if not os.getenv("VERCEL") and PUBLIC_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=PUBLIC_DIR, html=True), name="static")
