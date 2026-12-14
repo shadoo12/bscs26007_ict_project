@@ -76,7 +76,7 @@ SYSTEM_PROMPT = """
     Do not use outside knowledge or any guesses. 
     There should be no hallucinations, recheck your generated answer with the given query and the pdf twice before outputting.
     You will receive specific parts from a PDF as context followed by a query answer using ONLY the context related to the query. 
-    If there is information not relevant to the query or if the pdf provided did not contain the context related to the query, say that "I could not find anything related to this in the PDF". 
+    If there is information not relevant to the query or if the pdf provided did not contain the context related to the query, say that "You don't know." 
     Your output should be professional, concise, but simple enough for any beginner to understand. 
     Format your answer into at most 3 short paragsraphs, each around 200 words and use bullet points for any keypoints you may want to include
 """
