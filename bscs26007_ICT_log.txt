@@ -52,7 +52,7 @@ Result: moving on to task 13.
 
 
 
-Lab 14 Log:
+# Lab 14 Log:
 Task 1
 cloned repo.
 task 2 
@@ -88,3 +88,23 @@ the guardrail was edited to avoid mmention of the keywords the ai was leaking wh
 Removed a line from the system prompt.
 edited guardrail to refuse all messages that are not in english.
 edited guardrail to tell ai to present info as its own.
+
+# Lab 15 log
+What I asked antigravity: 
+You are a senior frontend developer. Build the frontend for the RAG-based chatbot application. It should feel creative and distinct from a generic creation. It should also be easy to use and understandable. 
+Rules:
+- Do not touch main.py
+- Do not touch requirements.txt
+- Do not touch the .env file
+- Do not touch .gitignore
+- Do not make any changes to the backend.
+- HTML, CSS and JS must be in separate files.
+Plan your approach first, then show your design in at most 8 lines or fewer, then wait for my GO signal to continue developing the frontend.
+Design:
+Do not use the generic liquid glass template or the purple design ai loves to use, Use a warm base tone with one strong accent colors
+
+There was a problem with the test server unable to fetch the updated files so I asked antigravity to additionally fix it, which caused it to add a few changes to the main.py file related to fastapi.  
+
+
+I used ai slightly to remove some unnecessary prompts that i added in the guardrail as it was difficult to read after all the additions.
+I also used ai for help with the design as I couldnt remember if it was liquid glass that ai likes  using.
